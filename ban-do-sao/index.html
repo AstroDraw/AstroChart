@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bản đồ sao</title>
+  <meta name="description" content="Lập bản đồ sao Tây phương bằng tiếng Việt từ ngày giờ và nơi sinh. Tính toán ngay trên trình duyệt.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <h1>Bản đồ sao</h1>
+    <p>Nhập ngày giờ và nơi sinh để vẽ bản đồ sao Tây phương. Mọi phép tính chạy ngay trên máy của bạn, không gửi dữ liệu đi đâu.</p>
+  </header>
+
+  <main class="layout">
+    <form id="form" class="panel" novalidate>
+      <h2>Thông tin lúc sinh</h2>
+
+      <div class="field">
+        <label for="name">Tên (không bắt buộc)</label>
+        <input id="name" name="name" type="text" autocomplete="off" maxlength="60">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="date">Ngày sinh</label>
+          <input id="date" name="date" type="date" min="1800-01-01" max="2199-12-31" required>
+        </div>
+        <div class="field">
+          <label for="time">Giờ sinh</label>
+          <input id="time" name="time" type="time" value="12:00" required>
+        </div>
+      </div>
+
+      <label class="check">
+        <input id="unknownTime" type="checkbox">
+        <span>Tôi không biết giờ sinh</span>
+      </label>
+
+      <fieldset class="field place">
+        <legend>Nơi sinh</legend>
+        <label for="preset" class="sub">Chọn thành phố có sẵn</label>
+        <select id="preset"></select>
+
+        <label for="search" class="sub">Hoặc tìm địa danh khác</label>
+        <div class="search">
+          <input id="search" type="search" placeholder="Ví dụ: Paris, Sydney, Seoul" autocomplete="off">
+          <button type="button" id="searchBtn" class="secondary">Tìm</button>
+        </div>
+        <ul id="results" class="results" hidden></ul>
+
+        <p id="placeSummary" class="place-summary" aria-live="polite"></p>
+
+        <details id="manual">
+          <summary>Nhập toạ độ và múi giờ thủ công</summary>
+          <div class="row">
+            <div class="field">
+              <label for="lat">Vĩ độ (Bắc dương)</label>
+              <input id="lat" type="number" step="0.0001" min="-90" max="90" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="lon">Kinh độ (Đông dương)</label>
+              <input id="lon" type="number" step="0.0001" min="-180" max="180" inputmode="decimal">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="tz">Múi giờ IANA</label>
+              <input id="tz" type="text" placeholder="Asia/Ho_Chi_Minh" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="offset">Hoặc độ lệch UTC (giờ)</label>
+              <input id="offset" type="number" step="0.25" min="-12" max="14" placeholder="7" inputmode="decimal">
+            </div>
+          </div>
+          <p class="hint">Nếu nhập độ lệch UTC, giá trị đó được dùng thay cho múi giờ.</p>
+        </details>
+      </fieldset>
+
+      <fieldset class="field options">
+        <legend>Tùy chọn</legend>
+        <label for="houseSystem" class="sub">Hệ thống nhà</label>
+        <select id="houseSystem">
+          <option value="placidus">Placidus</option>
+          <option value="porphyry">Porphyry</option>
+        </select>
+
+        <label for="nodeType" class="sub">Nút Bắc / Nút Nam</label>
+        <select id="nodeType">
+          <option value="true">Nút thật</option>
+          <option value="mean">Nút trung bình</option>
+        </select>
+
+        <label class="check"><input id="showNodes" type="checkbox" checked><span>Hiện Nút Bắc và Nút Nam</span></label>
+        <label class="check"><input id="showLilith" type="checkbox"><span>Hiện Lilith trung bình</span></label>
+        <label class="check"><input id="showFortune" type="checkbox"><span>Hiện Điểm May Mắn</span></label>
+      </fieldset>
+
+      <p id="formError" class="error" role="alert" hidden></p>
+
+      <div class="actions">
+        <button type="submit" class="primary">Lập bản đồ sao</button>
+        <button type="button" id="example" class="secondary">Dùng ví dụ</button>
+      </div>
+    </form>
+
+    <section id="output" class="output" aria-live="polite">
+      <div id="empty" class="empty">
+        <p>Điền thông tin lúc sinh rồi chọn <strong>Lập bản đồ sao</strong>. Chưa có dữ liệu thì bấm <strong>Dùng ví dụ</strong> để xem thử.</p>
+      </div>
+
+      <div id="result" hidden>
+        <div id="notices"></div>
+
+        <div class="title-row">
+          <div>
+            <h2 id="chartTitle"></h2>
+            <p id="chartSub" class="sub-line"></p>
+          </div>
+          <div class="export">
+            <button type="button" id="dlSvg" class="secondary">Tải SVG</button>
+            <button type="button" id="dlPng" class="secondary">Tải PNG</button>
+            <button type="button" id="copyLink" class="secondary">Sao chép liên kết</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div id="chart" role="img" aria-label="Bản đồ sao"></div>
+        </div>
+
+        <dl id="big" class="big"></dl>
+
+        <section>
+          <h3>Vị trí các điểm</h3>
+          <div class="table-scroll"><table id="pointsTable"></table></div>
+          <p class="hint">Chữ R là nghịch hành. Cung và độ tính theo hoàng đạo nhiệt đới.</p>
+        </section>
+
+        <section>
+          <h3>Đỉnh các nhà</h3>
+          <div class="table-scroll"><table id="housesTable"></table></div>
+        </section>
+
+        <section>
+          <h3>Góc chiếu</h3>
+          <div class="table-scroll"><table id="aspectsTable"></table></div>
+          <p class="hint" id="orbHint"></p>
+        </section>
+
+        <section>
+          <h3>Nguyên tố và tính chất của 10 hành tinh</h3>
+          <div class="table-scroll"><table id="balanceTable"></table></div>
+        </section>
+
+        <p class="hint tech" id="techNote"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Bản vẽ dùng thư viện mã nguồn mở <a href="https://github.com/AstroDraw/AstroChart">AstroChart</a>. Vị trí thiên thể tính bằng <a href="https://github.com/cosinekitty/astronomy">astronomy-engine</a>. Trang chỉ tính vị trí, không kèm luận giải.</p>
+  </footer>
+
+  <script src="vendor/astronomy.browser.min.js"></script>
+  <script src="vendor/astrochart.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/vi.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

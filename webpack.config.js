@@ -7,7 +7,7 @@ module.exports = {
       {
         test: /\.tsx?$/,
         use: 'ts-loader',
-        exclude: [/node_modules/, /.test.ts/, /website/],
+        exclude: [/node_modules/, /.test.ts/, /website/, /ban-do-sao/],
       },
     ],
   },

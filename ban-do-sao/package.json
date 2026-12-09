@@ -1,0 +1,15 @@
+{
+  "name": "ban-do-sao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website lập bản đồ sao (natal chart) tiếng Việt, dựng trên thư viện AstroChart",
+  "license": "MIT",
+  "scripts": {
+    "sync-vendor": "node scripts/sync-vendor.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "start": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "astronomy-engine": "^2.1.19"
+  }
+}
